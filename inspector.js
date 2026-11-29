@@ -25,7 +25,7 @@ overlay.setAttribute("aria-modal", "true");
 overlay.setAttribute("aria-labelledby", "inspectorTitle");
 overlay.innerHTML =
 '<div class="inspector-dialog"><div class="inspector-head"><div><h2 id="inspectorTitle"></h2><p id="inspectorSubtitle"></p></div>'+
-'<div class="inspector-head-controls"><label class="inspector-model-label" for="inspectorModel">'+t("Modelo 3D","3D model")+'<select id="inspectorModel"><option value="ford">Ford Transit 2020</option><option value="rivian">Rivian EDV (Amazon)</option></select></label>'+
+'<div class="inspector-head-controls"><label class="inspector-model-label" for="inspectorModel">'+t("Modelo 3D","3D model")+'<select id="inspectorModel"><option value="ford">Ford Transit 2020</option><option value="rivian">Rivian EDV (Amazon)</option><option value="custom">'+t("Modelo propio (.GLB)","Custom model (.GLB)")+'</option></select></label>'+
 '<button type="button" id="inspectorClose" class="inspector-close" aria-label="'+t("Cerrar","Close")+'">✕</button></div></div>'+
 '<div id="inspectorStage" class="inspector-canvas"></div>'+
 '<div class="inspector-actions" id="inspectorActions"><button type="button" class="btn" id="inspectorMark" disabled>'+t("Marcar daño","Mark damage")+'</button>'+
@@ -39,7 +39,26 @@ overlay.innerHTML =
 document.body.append(overlay);
 
 const $ = id => document.getElementById(id);
-let viewer=null, current=null, loadToken=0, oldScroll=null;
+let viewer=null, current=null, loadToken=0, oldScroll=null, modelObjectUrl=null;
+const media=document.createElement("section");
+media.style.cssText="margin:10px 18px;padding:12px;border:1px solid #b8d8f3;border-radius:10px;display:grid;gap:8px";
+media.innerHTML='<strong>'+t("Archivos del vehículo","Vehicle files")+'</strong><label>'+t("Cargar modelo 3D propio (.GLB)","Upload your own 3D model (.GLB)")+'<input id="customGlb" type="file" accept=".glb,model/gltf-binary" style="display:block;max-width:100%"></label><label>'+t("Guardar fotos del vehículo (hasta 8)","Save vehicle photos (up to 8)")+'<input id="vehiclePhotos" type="file" accept="image/*" multiple style="display:block;max-width:100%"></label><small id="vehicleMediaStatus" role="status"></small><div id="vehiclePhotoPreview" style="display:flex;gap:8px;flex-wrap:wrap"></div><small>'+t("Prueba local: los archivos se guardan solo en este navegador. La generación automática desde fotos aún no está disponible.","Local prototype: files are saved only in this browser. Automatic 3D generation from photos is not yet available.")+'</small>';
+$("inspectorStage").after(media);
+let dbPromise;
+function mediaDB(){
+ if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{const req=indexedDB.open("huxcasti-vehicle-media",1);req.onupgradeneeded=()=>req.result.createObjectStore("vehicles");req.onsuccess=()=>resolve(req.result);req.onerror=()=>{dbPromise=null;reject(req.error)};});
+ return dbPromise;
+}
+async function mediaOp(mode,action){const db=await mediaDB();return new Promise((resolve,reject)=>{const tx=db.transaction("vehicles",mode);const req=action(tx.objectStore("vehicles"));tx.oncomplete=()=>resolve(req.result);tx.onabort=tx.onerror=()=>reject(tx.error||req.error);});}
+const getMedia=id=>mediaOp("readonly",store=>store.get(id));
+const putMedia=(id,value)=>mediaOp("readwrite",store=>store.put(value,id));
+let photoUrls=[];
+function clearPhotos(){photoUrls.forEach(url=>URL.revokeObjectURL(url));photoUrls=[];$("vehiclePhotoPreview").replaceChildren();}
+async function showMedia(id){const data=await getMedia(id);if(current!==id||overlay.hidden)return;clearPhotos();$("vehicleMediaStatus").textContent=(data?.model?.name||t("Sin modelo propio","No custom model"))+" · "+(data?.photos?.length||0)+" "+t("fotos","photos");for(const file of data?.photos||[]){const url=URL.createObjectURL(file);photoUrls.push(url);const img=document.createElement("img");img.src=url;img.alt=file.name||t("Foto del vehículo","Vehicle photo");img.style.cssText="width:82px;height:62px;object-fit:cover;border-radius:6px";$("vehiclePhotoPreview").append(img);}return data;}
+function mediaError(error){console.error(error);$("vehicleMediaStatus").textContent=t("No se pudieron guardar o abrir los archivos.","Could not save or open files.");}
+$("customGlb").addEventListener("change",async e=>{const id=current,file=e.target.files[0];e.target.value="";if(!id||!file)return;try{if(!/\.glb$/i.test(file.name)||file.size>50*1024*1024||file.size<12)throw Error("Invalid GLB or size");const head=new DataView(await file.slice(0,12).arrayBuffer());if(head.getUint32(0,true)!==0x46546c67||head.getUint32(4,true)!==2||head.getUint32(8,true)!==file.size)throw Error("Invalid GLB header");const old=await getMedia(id)||{};await putMedia(id,{...old,model:file,modelKey:crypto.randomUUID()});if(current!==id)return;await showMedia(id);clearPin();$("inspectorModel").value="custom";void loadSelectedModel(id);}catch(error){mediaError(error);}});
+$("vehiclePhotos").addEventListener("change",async e=>{const id=current,files=[...e.target.files];e.target.value="";if(!id||!files.length)return;try{if(files.length>8||files.some(f=>!f.type.startsWith("image/")||f.size>15*1024*1024))throw Error("Select up to eight images, 15 MB each");const old=await getMedia(id)||{};await putMedia(id,{...old,photos:files});if(current===id)await showMedia(id);}catch(error){mediaError(error);}});
+function releaseModel(){if(modelObjectUrl){URL.revokeObjectURL(modelObjectUrl);modelObjectUrl=null;}}
 function clearPin(){
  api.pendingPin=null;
  const note=$("damagePinNotice");
@@ -48,6 +67,7 @@ function clearPin(){
 function close(retainPin=false){
  loadToken++;
  if(viewer){viewer.destroy();viewer=null;}
+ releaseModel();clearPhotos();
  overlay.hidden=true;
  current=null;
  $("inspectorStage").replaceChildren();
@@ -62,6 +82,7 @@ async function loadSelectedModel(id){
   if(!vehicle || overlay.hidden || current!==id)return;
   const token=++loadToken;
   if(viewer){viewer.destroy();viewer=null;}
+  releaseModel();
   const stage=$("inspectorStage");
   stage.replaceChildren();
   $("inspectorDetail").hidden=true;
@@ -69,12 +90,14 @@ async function loadSelectedModel(id){
   $("inspectorMark").disabled=true;
   $("inspectorView").disabled=true;
   $("inspectorReport").disabled=true;
+  const custom=$("inspectorModel").value==="custom";
   const rivian=$("inspectorModel").value==="rivian";
   $("inspectorActions").hidden=rivian;
   $("inspectorSubtitle").textContent=vehicle.name+" · "+vehicle.year+" — "+
     (rivian ? t("Rivian EDV de referencia","Reference Rivian EDV") :
       t("Modelo Ford Transit 2020 de referencia; puede diferir de esta unidad",
         "Reference 2020 Ford Transit model; may differ from this unit"));
+  if(custom){$("inspectorSubtitle").textContent=vehicle.name+" · "+t("Modelo propio","Custom model");}
   if(rivian){
     $("inspectorHelp").textContent=t(
       "Gira el modelo con un dedo y utiliza dos dedos para acercar. Este visor externo permite explorar la Rivian, pero no marcar daños directamente.",
@@ -104,7 +127,11 @@ async function loadSelectedModel(id){
   $("inspectorStatus").textContent=t("Cargando Ford Transit 3D…","Loading Ford Transit 3D…");
   try{
     await new Promise(resolve=>requestAnimationFrame(resolve));
-    const {mountVan3D}=await import("./realvan.js?v=prime-word-spacing-v9");
+    const {mountVan3D}=await import("./realvan.js?v=custom-model-v1");
+    const saved=custom?await getMedia(id):null;
+    if(token!==loadToken)return;
+    if(custom&&!saved?.model){$("inspectorStatus").textContent=t("Carga un archivo GLB para comenzar.","Upload a GLB to begin.");$("inspectorCredit").textContent="";return;}
+    if(custom){modelObjectUrl=URL.createObjectURL(saved.model);$("inspectorCredit").textContent=t("Modelo suministrado por el cliente.","Customer-supplied model");}
     if(token!==loadToken)return;
     const renderTarget=document.createElement("div");
     renderTarget.className="inspector-render-target";
@@ -112,7 +139,8 @@ async function loadSelectedModel(id){
     stage.replaceChildren(renderTarget);
     const loadedViewer=await mountVan3D(renderTarget,{
       language:api.language,
-      damages:api.getData().damages.filter(d=>d.vehicle===id),
+      modelUrl:custom?modelObjectUrl:undefined,
+      damages:api.getData().damages.filter(d=>d.vehicle===id&&(custom?d.pin?.modelKey===saved.modelKey:!d.pin?.modelKey)),
       onMarker(damage){
         if(token!==loadToken)return;
         $("inspectorDetail").hidden=false;
@@ -122,7 +150,7 @@ async function loadSelectedModel(id){
       },
       onPick(pin){
         if(token!==loadToken)return;
-        api.pendingPin={vehicleId:id,pin};
+        api.pendingPin={vehicleId:id,pin:custom?{...pin,modelKey:saved.modelKey}:pin};
         $("inspectorSelection").textContent=t(
           "Ubicación seleccionada. Presiona Registrar avería aquí para continuar.",
           "Location selected. Select Report damage here to continue.");
@@ -135,6 +163,7 @@ async function loadSelectedModel(id){
     viewer=loadedViewer;
     $("inspectorMark").disabled=false;
     $("inspectorView").disabled=false;
+    if(custom){$("inspectorStatus").textContent=t("Modelo propio listo. Toca Marcar daño para inspeccionar.","Custom model ready. Select Mark damage to inspect.");return;}
     const lightStatus=viewer.originalFrontLamps===6 && viewer.originalRearLamps===9
       ? t(" · Palabra Prime separada de la flecha · v9"," · Prime text clear of arrow · v9")
       : t(" · Versión anterior: recarga la página."," · Older version: reload the page.");
@@ -158,7 +187,9 @@ function open(id){
   $("inspectorTitle").textContent=t("Inspección 3D","3D inspection")+" · "+id;
   $("inspectorModel").value=/rivian|amazon electric|\bedv\b/i.test(vehicle.name)?"rivian":"ford";
   $("inspectorClose").focus();
-  void loadSelectedModel(id);
+  $("vehicleMediaStatus").textContent="";
+  const initialToken=loadToken;
+  void showMedia(id).then(saved=>{if(current!==id||overlay.hidden||loadToken!==initialToken)return;if(saved?.model)$("inspectorModel").value="custom";void loadSelectedModel(id);}).catch(error=>{mediaError(error);if(current===id&&loadToken===initialToken)void loadSelectedModel(id);});
 }
 $("inspectorModel").addEventListener("change",()=>{
   if(!current)return;
@@ -198,5 +229,5 @@ document.addEventListener("click",event=>{
  if(btn)open(btn.getAttribute("data-3d-open"));
 });
 api.onDamageSaved=damage=>{if(api.pendingPin?.vehicleId===damage.vehicle)clearPin();};
-api.onVehicleDeleted=id=>{if(id===current)close();if(api.pendingPin?.vehicleId===id)clearPin();};
-api.onReset=()=>close();
+api.onVehicleDeleted=id=>{if(id===current)close();if(api.pendingPin?.vehicleId===id)clearPin();void mediaOp("readwrite",store=>store.delete(id)).catch(console.error);};
+api.onReset=()=>{close();void mediaOp("readwrite",store=>store.clear()).catch(console.error);};
