@@ -346,7 +346,7 @@ footer { display: flex; align-items: center; justify-content: space-between; fle
    </div>
    <p class="form-hint" id="vehicleOilSetupHint" role="status"></p>
   </fieldset>
-  <div class="form-actions"><button class="btn" type="submit" id="saveVehicle" data-translate>Guardar vehículo</button><button class="btn secondary" type="button" id="cancelVehicle" data-translate>Cancelar</button></div>
+  <div class="form-actions"><button class="btn" type="submit" id="saveVehicle" data-translate>Guardar vehículo</button><button class="btn secondary" type="submit" id="saveVehicleCapture" data-translate>Crear vehículo en 3D</button><button class="btn secondary" type="button" id="cancelVehicle" data-translate>Cancelar</button></div>
  </form>
  
 </div>
@@ -541,6 +541,8 @@ Object.assign(english, {
   "Año": "Year",
   "Motor": "Engine",
   "Guardar vehículo": "Save vehicle",
+  "Crear vehículo en 3D": "Create vehicle in 3D",
+  "El vehículo se guardó. Abre su ficha para comenzar la captura.": "The vehicle was saved. Open its details to start capturing photos.",
   "Guardar cambios": "Save changes",
   "Cancelar": "Cancel",
   "Historial de mantenimiento": "Maintenance history",
@@ -964,7 +966,7 @@ function vehicleDetailsMarkup(v) {
  '<div><small>'+escaped(translate("Averías pendientes"))+'</small><strong>'+pending+'</strong></div>'+
  '<div><small>'+escaped(translate("Total de gastos"))+'</small><strong>'+escaped(dollar(cost.total))+'</strong></div>'+
  '<div><small>'+escaped(translate("Último cambio de aceite"))+'</small><strong>'+
- escaped(lastOilText)+'</strong></div></div>'+ '<div class="vehicle-3d-entry"><button class="btn secondary" type="button" data-3d-open="'+escaped(v.id)+'">'+(language==="en"?"Inspect van in 3D":"Inspeccionar guagua en 3D")+'</button><small>'+(language==="en"?"Rotate and mark visible damage locations":"Gira la guagua y marca dónde está el daño")+'</small></div>';
+ escaped(lastOilText)+'</strong></div></div>'+ '<div class="vehicle-3d-entry"><button class="btn secondary" type="button" data-3d-open="'+escaped(v.id)+'">'+(language==="en"?"Inspect vehicle in 3D":"Inspeccionar vehículo en 3D")+'</button><button class="btn secondary" type="button" data-3d-capture data-3d-open="'+escaped(v.id)+'">'+translate("Crear vehículo en 3D")+'</button><small>'+(language==="en"?"Rotate and mark visible damage locations":"Gira la guagua y marca dónde está el daño")+'</small></div>';
 }
 function commit(next) {
  if(!save(next)) return false;
@@ -1099,6 +1101,7 @@ $("newVehicle").addEventListener("click",()=>showVehicleForm());
 $("cancelVehicle").addEventListener("click",hideVehicleForm);
 $("vehicleForm").addEventListener("submit",e=>{
  e.preventDefault();
+ const startCapture=e.submitter?.id==="saveVehicleCapture";
  const id=$("vehId").value.trim().toUpperCase(),
    name=$("vehName").value.trim(),engine=$("vehEngine").value.trim();
  const year=Number($("vehYear").value);
@@ -1127,7 +1130,10 @@ $("vehicleForm").addEventListener("submit",e=>{
  hideVehicleForm();
  selectedVehicleId=id;
  renderFlota();
- alert(translate(old?"Datos de vehículo actualizados.":"Vehículo añadido a la demostración."));
+ if(startCapture){
+  if(typeof window.WILX3D?.openCapture==="function")window.WILX3D.openCapture(id);
+  else alert(translate("El vehículo se guardó. Abre su ficha para comenzar la captura."));
+ }else alert(translate(old?"Datos de vehículo actualizados.":"Vehículo añadido a la demostración."));
 });
 ["vehMiles","vehLastOil","vehInterval"].forEach(id=>$(id).addEventListener("input",renderNewVehicleOilPreview));
 $("miles").addEventListener("input",renderOilServicePreview);
@@ -1261,4 +1267,4 @@ localizePage();
 syncCustomSupplier();
 render();
 })();
-</script><script type="module" src="./inspector.js?v=rivian-sketchfab-original-v2"></script></body></html>
+</script><script type="module" src="./inspector.js?v=guided-photo-capture-v1"></script></body></html>

@@ -259,12 +259,13 @@ export async function mountVan3D(stage, options = {}) {
  let loaded;
  try {
   loaded = await Promise.race([
-   new GLTFLoader().loadAsync(MODEL_URL),
+   new GLTFLoader().loadAsync(options.modelUrl || MODEL_URL),
    new Promise((_, reject) => {
     timeoutId = setTimeout(() => reject(new Error("Model download timed out")), MODEL_TIMEOUT_MS);
    })
   ]);
  } catch (error) {
+  if(options.modelUrl) throw error;
   console.warn("Ford Transit GLB unavailable; using procedural demo fallback", error);
   const fallback = mountBasicVan(stage, options);
   fallback.quality = "basic";
@@ -323,9 +324,21 @@ export async function mountVan3D(stage, options = {}) {
  const original = loaded.scene;
  // Real Ford Transit GLB: +Y up, +Z forward; approximately 2.56 x 2.71 x 6.64 m.
  // Old pins may appear offset, but new damage positions use this exact geometry.
- const lightDiagnostic = tintBody(original);
+ const custom=Boolean(options.modelUrl);
+ const lightDiagnostic = custom ? {lightsApplied:0,lightNames:[]} : tintBody(original);
  van.add(original);
  original.updateMatrixWorld(true);
+ if(custom){
+  const bounds=new THREE.Box3().setFromObject(original), size=bounds.getSize(new THREE.Vector3());
+  const longest=Math.max(size.x,size.y,size.z);
+  if(!Number.isFinite(longest)||longest<=0)throw new Error('Invalid model bounds');
+  const factor=6.2/longest;
+  original.scale.multiplyScalar(factor);
+  original.updateMatrixWorld(true);
+  const normalized=new THREE.Box3().setFromObject(original), center=normalized.getCenter(new THREE.Vector3());
+  original.position.x-=center.x;original.position.y-=normalized.min.y;original.position.z-=center.z;
+  original.updateMatrixWorld(true);
+ }
 
  const floor = new THREE.Mesh(
   new THREE.CircleGeometry(4.15, 64),
@@ -335,8 +348,8 @@ export async function mountVan3D(stage, options = {}) {
  floor.position.set(0,-0.11,0);
  scene.add(floor);
 
- const decals = attachBranding(van);
- const originalLamps = revealOriginalLights(original);
+ const decals = custom ? [] : attachBranding(van);
+ const originalLamps = custom ? {frontCount:0,rearCount:0,update(){}} : revealOriginalLights(original);
  originalLamps.update(camera.position.x-controls.target.x,camera.position.z-controls.target.z);
  const pickable = [];
  original.traverse(o => { if (o.isMesh && o.geometry) pickable.push(o); });
@@ -347,6 +360,7 @@ export async function mountVan3D(stage, options = {}) {
 
  function pinVector(input) {
   if (!input || ![input.x,input.y,input.z].every(Number.isFinite)) return null;
+  if(custom)return new THREE.Vector3(input.x,input.y,input.z);
   return new THREE.Vector3(
    THREE.MathUtils.clamp(input.x,-1.45,1.45),
    THREE.MathUtils.clamp(input.y,-0.2,2.9),
@@ -441,8 +455,8 @@ export async function mountVan3D(stage, options = {}) {
   lightNames: lightDiagnostic.lightNames,
   originalFrontLamps:originalLamps.frontCount,
   originalRearLamps:originalLamps.rearCount,
-  rearAmazonArrow:true,
-  source:"2020 Ford Transit by tonielpro520 — Sketchfab, CC Attribution",
+  rearAmazonArrow:!custom,
+  source:custom?"Customer-supplied GLB":"2020 Ford Transit by tonielpro520 — Sketchfab, CC Attribution",
   setMarkMode,
   resetView() {
    camera.position.copy(initialCamera);
