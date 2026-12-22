@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101f35">
+<meta name="theme-color" content="#061327">
 <title>WILX Logistics | Fleet Manager</title>
 <style>
 :root {
@@ -290,6 +290,86 @@ footer { display: flex; align-items: center; justify-content: space-between; fle
 .vehicle-3d-entry{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:13px;padding:13px;border:1px solid #b8d8f3;border-radius:10px;background:#eff7ff}
 .vehicle-3d-entry .btn{min-height:38px}.vehicle-3d-entry small{font-size:12px;color:#4b6483}
 
+
+/* WILX midnight fleet theme — existing controls and storage preserved */
+:root{color-scheme:dark;color:#edf5ff;background:#061327;--muted:#afc4dd;--line:#254566;--cyan:#58b8ff;--blue:#1267ce;--blue-dark:#0c54aa}
+body{background:radial-gradient(ellipse at 92% 0%,#12345c 0%,transparent 35rem),#061327}
+.shell{grid-template-columns:236px minmax(0,1fr)}
+.side{border-right:1px solid #244262;background:linear-gradient(170deg,#081a34,#061429 74%,#0b2345);padding:18px 13px}
+.brand{border-color:#284663;gap:9px;padding-bottom:14px}
+.brand-logo{width:74px;height:54px}
+.brand strong{font-size:16px;color:#f5f8ff}
+.brand small,.sidenote{color:#a4b9d5}
+.tabs{gap:8px}
+.tab{display:flex;align-items:center;gap:11px;min-height:48px;border:1px solid transparent;color:#dbe9fa;font-weight:650;padding:10px 13px}
+.tab svg{width:21px;height:21px;flex:none}
+.tab:hover{background:#102e50;border-color:#244a70}
+.tab.active{background:linear-gradient(110deg,#154d91,#123260);border-color:#2e69a9;box-shadow:inset 3px 0 #4baaff,0 5px 15px #020b1866}
+main{max-width:1560px;padding:25px 23px}
+.header{position:relative;isolation:isolate;overflow:hidden;min-height:160px;align-items:flex-start;padding:24px 25px;border-radius:14px;border-color:#2a4b70;background:linear-gradient(90deg,#07182e 0%,#0a2341 58%,#102c52);box-shadow:0 8px 28px #0003}
+.header::before{content:"";position:absolute;z-index:-1;inset:0 0 0 38%;background:linear-gradient(90deg,#0a1d36 0%,#0a1d3640 42%,#07182e15 80%),url("data:image/webp;base64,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") right center/cover no-repeat;opacity:.86}
+.header>div{max-width:70%;text-shadow:0 2px 9px #020b18}
+.header h1{font-size:clamp(26px,3.4vw,36px);letter-spacing:-.04em}
+.header .label{color:#64baff}
+.demo{position:relative;background:#0b1e38e8;border-color:#42698d;color:#dcecff}
+.stats{gap:14px;margin-bottom:18px}
+.stat,.panel{color:#eef5ff;border:1px solid #294a70;border-radius:14px;background:linear-gradient(150deg,#102b4c,#091b34 85%);box-shadow:0 6px 22px #020a1759}
+.stat{border-top-color:#356397}
+.stat:nth-child(2),.stat:nth-child(3),.stat:nth-child(4){border-top-color:#356397}
+.stat.stat-button{display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:13px;min-height:111px;color:#f2f7ff;padding:17px}
+.stat-icon{grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(145deg,#245aa0,#112d53);border:1px solid #3568a1;color:#e1f2ff}
+.stat-icon svg{width:24px;height:24px}
+.stat .stat-label{margin:0;color:#d7e5f6;font-size:12px;align-self:end;overflow-wrap:anywhere}
+.stat b{font-size:30px;line-height:1.2;align-self:start;margin-top:4px}
+.stat.stat-button:hover{background:linear-gradient(150deg,#173e6b,#0c2443);border-color:#498ac6;box-shadow:0 8px 22px #0004}
+.stat.stat-button[aria-pressed="true"]{background:linear-gradient(150deg,#174476,#0c2545);outline:1px solid #438cdb;outline-offset:0}
+.panel{padding:19px}
+.panel h2{font-size:18px;color:#f3f7ff}
+.vehicle,.entry,.summary-line{border-bottom-color:#284360}
+.fleet-filter-status,.note,.parts-register,.setup-fields,.mileage-summary,.vehicle-3d-entry{background:#102e4d;border-color:#315578;color:#c4e2ff}
+.vehicle.expanded,.vehicle-info-grid div,#vehicleForm{background:#0b213a;border-color:#2b4a6b}
+#vehicleForm input[readonly]{background:#13273e;color:#b0c5dc}
+input,select,#customSupplierField input{color:#e9f2ff;background:#0a1c33;border-color:#3b587b}
+input::placeholder{color:#91abc8}
+input:focus,select:focus{border-color:#67baff}
+.btn{background:linear-gradient(180deg,#1c77dd,#115bb7);border-color:#317bcb;color:white}
+.btn:hover{background:#236fc6}
+.btn.secondary,a.shop{background:#173556;border-color:#385c80;color:#d3e9ff}
+.btn.secondary:hover,a.shop:hover{background:#214b76}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.vehicle-actions .btn.delete-vehicle{background:#3d2336;color:#ffb5bc;border-color:#734454}
+.vehicle-actions .btn.delete-vehicle:hover{background:#582c40;color:#ffe0e4;border-color:#b96a79}
+.pill{background:#103c39;color:#8bf2ce;border:1px solid #29665c}
+.pill.warn,.note.warning,.parts-compat{background:#392d25;color:#ffcf86;border-color:#72552e}
+.pill.danger{background:#452333;color:#ffb2bc;border-color:#854759}
+.parts-compat strong,.parts-compat p{color:#ffcf86}
+.parts-shop-card,.parts-shop-mark,.parts-icon{background:#112e50;border-color:#355b83;color:#d7eaff}
+.parts-shop-card:hover{background:#183b61;border-color:#65a8e5}
+.parts-shop-name small,.parts-shop-out,.parts-register p,.damage-date,.setup-fields legend,.form-hint,.mileage-summary small,.mileage-summary strong,.mileage-summary .mileage-explanation,.vehicle-3d-entry small{color:#b9d4ee}
+.parts-result,.oil-quick-action,.oil-service-panel,footer{border-color:#2c4969}
+.parts-summary{background:linear-gradient(115deg,#133659,#164776);border-color:#3b6d9d}
+.fleet-overview{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-bottom:1px solid #294663;margin:0 0 10px;padding:5px 0 19px}
+.fleet-ring{width:118px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#278cf2 var(--fleet-available,0%),#80c9f8 0);position:relative;flex:none}
+.fleet-ring::before{content:"";position:absolute;inset:15px;background:#0c223d;border-radius:50%}
+.fleet-ring-center{z-index:1;display:grid;text-align:center;line-height:1.15}
+.fleet-ring-center strong{font-size:26px}
+.fleet-ring-center small{font-size:11px;color:var(--muted)}
+.fleet-legend{display:grid;gap:12px;flex:1;min-width:140px;font-size:13px}
+.fleet-legend>div{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.fleet-legend span{display:flex;align-items:center;gap:8px;color:#d1e1f2}
+.fleet-legend span::before{content:"";width:10px;height:10px;background:#278cf2;border-radius:50%;flex:none}
+.fleet-legend>div:nth-child(2) span::before{background:#80c9f8}
+.inspector-overlay .inspector-dialog{background:#0d2440;border-color:#355b83;color:#edf5ff}
+.inspector-overlay .inspector-status,.inspector-overlay .inspector-help,.inspector-overlay .inspector-credit{color:#b6cee8}
+.inspector-overlay .inspector-credit a{color:#76bfff}
+.inspector-overlay .inspector-detail,.inspector-overlay #vehicleCapture,.inspector-overlay #vehicleMedia{background:#102e4d!important;border-color:#355b83!important;color:#e6f0fc}
+.inspector-overlay .inspector-model-label select{background:#0a1c33;color:#e9f2ff;border-color:#3b587b}
+@media(max-width:1100px) and (min-width:901px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{border-right:0;border-bottom:1px solid #244262;padding:11px 14px}.tab{justify-content:center;gap:7px;padding:9px 5px}.tab.active{box-shadow:inset 0 -3px #58b8ff}.brand-logo{width:74px;height:48px}main{padding:18px}.header{min-height:150px}.stats{gap:10px}}
+@media(max-width:650px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.header>div{max-width:100%}.header::before{inset:0 0 0 20%;opacity:.42}.stat.stat-button{padding:12px;grid-template-columns:35px minmax(0,1fr);column-gap:8px;min-height:96px}.stat-icon{width:35px;height:35px}.stat-icon svg{width:20px;height:20px}.stat b{font-size:25px}.panel{padding:14px}}
+@media(max-width:520px){main{padding:13px}.header{padding:18px 16px;min-height:170px}.tab{min-height:43px}.fleet-overview{gap:13px}.fleet-ring{width:100px}}
+@media(prefers-reduced-motion:reduce){.stat,.parts-shop-card{transition:none}}
+
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
@@ -301,10 +381,10 @@ footer { display: flex; align-items: center; justify-content: space-between; fle
   <div><strong>WILX Logistics</strong><small>Fleet Manager</small></div>
 </div>
 <nav class="tabs" aria-label="Secciones" data-translate-aria>
-<button type="button" class="tab active" data-page="flota" data-translate>Flota</button>
-<button type="button" class="tab" data-page="averias" data-translate>Averías</button>
-<button type="button" class="tab" data-page="repuestos" data-translate>Repuestos</button>
-<button type="button" class="tab" data-page="gastos" data-translate>Gastos</button>
+<button type="button" class="tab active" data-page="flota"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h12v12H3zM15 9h3l3 4v4h-6"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><span data-translate>Flota</span></button>
+<button type="button" class="tab" data-page="averias"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6a5 5 0 0 0-6 6L3 17a2 2 0 0 0 4 4l5-5a5 5 0 0 0 6-6l-3 3-4-4 3-3Z"/></svg><span data-translate>Averías</span></button>
+<button type="button" class="tab" data-page="repuestos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5v9l-9 5-9-5V8zM3 8l9 5 9-5M12 13v9M7 5.5l9 5"/></svg><span data-translate>Repuestos</span></button>
+<button type="button" class="tab" data-page="gastos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M6 12h.01M18 12h.01"/></svg><span data-translate>Gastos</span></button>
 </nav>
 <div class="sidenote" data-translate>Demostración independiente para WILX Logistics.</div>
 </aside>
@@ -315,6 +395,10 @@ footer { display: flex; align-items: center; justify-content: space-between; fle
 <div class="cols">
 <div class="panel" id="fleetListPanel">
  <h2 data-translate>Mis vehículos</h2>
+ <div class="fleet-overview">
+  <div class="fleet-ring" id="fleetRing" aria-hidden="true"><div class="fleet-ring-center"><strong id="fleetRingTotal">0</strong><small data-translate>Guaguas</small></div></div>
+  <div class="fleet-legend"><div><span data-translate>Disponibles</span><strong id="fleetAvailableTotal">0</strong></div><div><span data-translate>En reparación</span><strong id="fleetRepairTotal">0</strong></div></div>
+ </div>
  <div id="fleetFilterStatus" class="fleet-filter-status" role="status" aria-live="polite" hidden>
   <span id="fleetFilterText"></span>
   <button class="btn secondary" id="clearFleetFilter" type="button" data-translate>Ver todas</button>
@@ -837,6 +921,7 @@ const countAndCost = id => {
   const items=data.expenses.filter(e=>e.vehicle===id);
   return {count:items.length,total:items.reduce((sum,e)=>sum+Number(e.cost||0),0)};
 };
+const statIcons={"all":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h12v12H3zM15 9h3l3 4v4h-6\"/><circle cx=\"7\" cy=\"18\" r=\"2\"/><circle cx=\"18\" cy=\"18\" r=\"2\"/></svg>","available":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 3 3 5-6\"/></svg>","repair":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 6a5 5 0 0 0-6 6L3 17a2 2 0 0 0 4 4l5-5a5 5 0 0 0 6-6l-3 3-4-4 3-3Z\"/></svg>","oil":"<svg aria-hidden=\"true\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.7\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3c-3 5-7 9-7 13a7 7 0 0 0 14 0c0-4-4-8-7-13Z\"/><path d=\"M9 17a3 3 0 0 0 3 3\"/></svg>"};
 function renderFlota() {
  const vehicles=data.vehicles;
  const late=vehicles.filter(vehicle=>!isElectric(vehicle)&&left(vehicle)<=500);
@@ -844,8 +929,13 @@ function renderFlota() {
  const stats=[["all","Guaguas",vehicles.length],["available","Disponibles",available],["repair","En reparación",vehicles.length-available],["oil","Aceite próximo",late.length]];
  $("stats").innerHTML=stats.map(([id,label,count])=>
   '<button class="stat stat-button" type="button" data-fleet-filter="'+id+'" aria-controls="vehicleList" aria-pressed="'+(fleetFilter===id)+'">'+
-  '<span class="stat-label">'+escaped(translate(label))+'</span><b>'+count+'</b></button>'
+  '<span class="stat-icon" aria-hidden="true">'+statIcons[id]+'</span><span class="stat-label">'+escaped(translate(label))+'</span><b>'+count+'</b></button>'
  ).join("");
+ $("fleetRingTotal").textContent=vehicles.length;
+ $("fleetAvailableTotal").textContent=available;
+ $("fleetRepairTotal").textContent=vehicles.length-available;
+ $("fleetRing").style.setProperty("--fleet-available",(vehicles.length?available/vehicles.length*100:0)+"%");
+ $("fleetRing").style.background=vehicles.length?"":"#294663";
  const filtered=vehicles.filter(matchesFleetFilter);
  const showingFilter=fleetFilter!=="all";
  $("fleetFilterStatus").hidden=!showingFilter;
